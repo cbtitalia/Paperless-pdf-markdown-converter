@@ -1,0 +1,82 @@
+name: Sync NAS Results to GitHub
+
+on:
+  schedule:
+    # Tous les jours à 6h du matin (après exécutions nuit)
+    - cron: '0 6 * * *'
+  workflow_dispatch:  # Permet de déclencher manuellement
+
+jobs:
+  sync-nas:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Connect to NAS and fetch latest results
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PASSWORD: ${{ secrets.NAS_PASSWORD }}
+        run: |
+          # Installer sshpass pour SSH avec password
+          sudo apt-get install -y sshpass
+
+          # Créer dossier temp
+          mkdir -p nas_results
+
+          # Télécharger les logs depuis NAS
+          sshpass -p "$NAS_PASSWORD" scp -r \
+            "${NAS_USER}@${NAS_HOST}:/volume2/JLS46/025_Projet_Python/13_Paperless/Copy_Paperless_*_python.log" \
+            nas_results/ 2>/dev/null || true
+
+          # Télécharger le log Telegram
+          sshpass -p "$NAS_PASSWORD" scp \
+            "${NAS_USER}@${NAS_HOST}:/volume2/JLS46/025_Projet_Python/13_Paperless/synchro.log" \
+            nas_results/ 2>/dev/null || true
+
+      - name: Generate results summary
+        run: |
+          echo "# NAS Sync Results" > NAS_RESULTS.md
+          echo "" >> NAS_RESULTS.md
+          echo "**Last Updated**: $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> NAS_RESULTS.md
+          echo "" >> NAS_RESULTS.md
+
+          # Parser les logs et générer un résumé
+          if [ -f "nas_results/synchro.log" ]; then
+            echo "## Execution Summary" >> NAS_RESULTS.md
+            echo "" >> NAS_RESULTS.md
+
+            # Extraire les statistiques
+            grep "PDFs convertis en Markdown\|PDFs conservés\|Durée:" nas_results/synchro.log | tail -20 >> NAS_RESULTS.md
+
+            echo "" >> NAS_RESULTS.md
+            echo "## Recent Logs" >> NAS_RESULTS.md
+            echo "\`\`\`" >> NAS_RESULTS.md
+            tail -50 nas_results/synchro.log >> NAS_RESULTS.md
+            echo "\`\`\`" >> NAS_RESULTS.md
+          fi
+
+      - name: Commit and push results
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+
+          if [ -f "NAS_RESULTS.md" ]; then
+            git add NAS_RESULTS.md nas_results/ || true
+            git commit -m "chore: Update NAS sync results - $(date -u +'%Y-%m-%d %H:%M:%S')" || true
+            git push
+          fi
+
+      - name: Notify on failure
+        if: failure()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '❌ NAS sync workflow failed - check logs'
+            })

@@ -229,8 +229,44 @@ Après exécution, vérifier dans Paperless-NGX :
 | Aucun fichier copié | mtime cache outdated | Supprimer .log, re-run |
 | High RAM usage | Beaucoup de PDFs parallèles | Exécuter scripts séquentiellement |
 
+## 🔄 GitHub Actions - Auto-Sync NAS→GitHub
+
+### Configuration
+
+Le repo inclut un **workflow automatique** qui synchronise les résultats du NAS vers GitHub chaque jour à 6h du matin.
+
+**Fichier**: `.github/workflows/sync-nas.yml`
+
+### Étapes de configuration
+
+1. **Créer des secrets GitHub** (Settings → Secrets and variables → Actions):
+   ```
+   NAS_HOST: 192.168.1.15
+   NAS_USER: cbtitalia
+   NAS_PASSWORD: [ton_mot_de_passe_NAS]
+   ```
+
+2. **Le workflow fait automatiquement**:
+   - Se connecte au NAS via SSH
+   - Récupère les logs (Copy_Paperless_*_python.log, synchro.log)
+   - Génère un résumé des résultats
+   - Pousse les changements vers GitHub
+
+3. **Déclencher manuellement** (optionnel):
+   - Actions → Sync NAS Results to GitHub → Run workflow
+
+### Résultat
+
+À chaque exécution, un fichier `NAS_RESULTS.md` est créé/mis à jour avec:
+- Timestamp de la dernière synchronisation
+- Résumé des stats (PDFs→MD, conservés, durée)
+- Derniers logs (50 dernières lignes)
+
+---
+
 ## 📝 Prochaines étapes
 
+- [ ] Configurer les secrets GitHub (NAS_HOST, NAS_USER, NAS_PASSWORD)
 - [ ] Tester 4 scripts restants (Obsidian, Activités_Loisirs, RNCP, Stan Perso)
 - [ ] Configurer cron jobs pour exécution nuit (off-peak)
 - [ ] Vérifier searchabilité Paperless (.md vs PDF OCR)
