@@ -1,0 +1,9 @@
+pdf
+odt
+doc
+docx
+xls
+xlsx
+jpg
+jpeg
+md
