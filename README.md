@@ -266,11 +266,24 @@ Le repo inclut un **workflow automatique** qui synchronise les résultats du NAS
 
 ## 📝 Prochaines étapes
 
-- [ ] Configurer les secrets GitHub (NAS_HOST, NAS_USER, NAS_PASSWORD)
-- [ ] Tester 4 scripts restants (Obsidian, Activités_Loisirs, RNCP, Stan Perso)
-- [ ] Configurer cron jobs pour exécution nuit (off-peak)
-- [ ] Vérifier searchabilité Paperless (.md vs PDF OCR)
-- [ ] Documenter runbook Paperless + PDF workflow
+### Phase 4 : Déploiement & Validation
+- [ ] **4.1** : Configurer les secrets GitHub (NAS_HOST, NAS_USER, NAS_PASSWORD)
+  - Accéder Settings → Secrets and variables → Actions
+  - Ajouter 3 secrets pour GitHub Actions auto-sync
+- [ ] **4.2** : Attendre fin tests des 4 scripts restants (Obsidian, Activités_Loisirs, RNCP, Stan Perso)
+  - Vérifier résultats complets pour valider approche
+- [ ] **4.3** : Configurer cron jobs pour exécution nuit (off-peak)
+  - Synology Task Scheduler ou crontab
+- [ ] **4.4** : Vérifier searchabilité Paperless (.md vs PDF OCR)
+  - Documents .md indexables dans Paperless
+  - Comparer temps recherche (texte vs OCR)
+- [ ] **4.5** : Valider RAM disponible reste stable (>500MB)
+
+### Phase 5 : Cleanup long terme
+- [ ] **5.1** : Documenter approche dans wiki NAS
+- [ ] **5.2** : Ajouter runbook "PDF import workflow"
+- [ ] **5.3** : Archiver logs Paperless (EMPTY_LOGS_DAYS: 7)
+- [ ] **5.4** : Considérer upgrade RAM Synology (7.6GB → 16GB ?)
 
 ## 📄 License
 
